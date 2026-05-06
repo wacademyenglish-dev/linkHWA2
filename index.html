@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLF LABS | Homework App</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { bgDark: '#0F172A', panelDark: '#1E293B', panelHover: '#334155', textLight: '#F8FAFC', textMuted: '#94A3B8', accentMint: '#5EEAD4', accentGold: '#FCD34D', dangerRed: '#F87171' },
+                    fontFamily: { heading: ['Outfit', 'sans-serif'], body: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background: #020617; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: 'Inter', sans-serif; }
+        #phone-frame { width: 375px; height: 812px; background: #0F172A; border-radius: 40px; border: 12px solid #000; overflow: hidden; position: relative; box-shadow: 0 20px 60px rgba(94,234,212,0.15); }
+        .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 150px; height: 30px; background: #000; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; z-index: 50; }
+        .fade-in { animation: fadeIn 0.3s ease-in forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+        /* Confetti */
+        .confetti { position: absolute; width: 8px; height: 8px; background-color: #5EEAD4; opacity: 0; }
+        @keyframes fall { 0% { opacity: 1; transform: translateY(-50px) rotate(0deg); } 100% { opacity: 0; transform: translateY(800px) rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="phone-frame">
+        <div class="notch"></div>
+        
+        <!-- UI Header -->
+        <header class="pt-12 pb-4 px-6 bg-panelDark border-b border-panelHover flex justify-between items-center z-40 relative">
+            <div class="font-heading font-bold text-accentMint text-sm tracking-widest">WOLF<span class="text-textLight">HW</span></div>
+            <div class="text-xs font-mono text-textMuted" id="q-counter">Q 1/15</div>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="h-1 bg-bgDark w-full">
+            <div id="progress-bar" class="h-full bg-accentMint transition-all duration-300 shadow-[0_0_8px_rgba(94,234,212,0.5)]" style="width: 0%"></div>
+        </div>
+
+        <!-- Main Content -->
+        <main id="app-content" class="p-6 h-[calc(100%-100px)] overflow-y-auto relative text-textLight">
+            <!-- Start Screen -->
+            <div id="screen-start" class="flex flex-col items-center justify-center h-full text-center fade-in">
+                <i class="fa-solid fa-microchip text-7xl text-accentMint mb-6" style="text-shadow: 0 0 20px rgba(94,234,212,0.5);"></i>
+                <h1 class="font-heading text-3xl font-black mb-2 uppercase tracking-widest">The Skill Scanner</h1>
+                <p class="text-textMuted mb-10 text-sm">Homework Module A2/B1<br>Expressing Abilities (Can/Could)</p>
+                <button onclick="startQuiz()" class="bg-accentMint/20 text-accentMint border border-accentMint w-full py-4 rounded-xl font-bold font-heading tracking-widest uppercase text-lg shadow-lg hover:bg-accentMint hover:text-bgDark transition-colors">INITIALIZE</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="screen-quiz" class="hidden flex-col h-full fade-in">
+                <div class="flex-1 flex flex-col justify-center">
+                    <p id="question-text" class="font-body text-2xl font-bold mb-8 text-center leading-snug"></p>
+                    <div id="options-container" class="flex flex-col gap-4">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="screen-result" class="hidden flex-col items-center justify-center h-full text-center fade-in z-10 relative">
+                <div id="rank-icon" class="text-7xl mb-4 text-accentMint" style="text-shadow: 0 0 20px rgba(94,234,212,0.4);"></div>
+                <h2 class="font-heading text-5xl font-black mb-2 text-textLight" id="final-score"></h2>
+                <p class="text-textMuted font-mono mb-8 uppercase tracking-widest text-sm" id="rank-title"></p>
+                <div class="bg-panelDark p-5 rounded-2xl w-full border border-panelHover mb-8 shadow-inner">
+                    <p class="text-sm text-textLight leading-relaxed">System Note:<br>Use <span class="text-accentMint font-bold">CAN / BE ABLE TO</span> for Present.<br>Use <span class="text-accentGold font-bold">COULD / WAS ABLE TO</span> for Past.</p>
+                </div>
+                <button onclick="location.reload()" class="bg-panelHover border border-textMuted text-textMuted w-full py-4 rounded-xl font-bold font-heading tracking-widest uppercase">REBOOT</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "I have a lot of hard skills. For example, I _____ speak three languages.", o: ["can", "able to", "knows"], a: 0 },
+            { q: "When I was younger, I _____ type very fast, but not anymore.", o: ["can", "could", "able"], a: 1 },
+            { q: "She is a great leader. She is _____ manage big teams.", o: ["can", "could", "able to"], a: 2 },
+            { q: "He _____ how to use the point of sale (POS) system.", o: ["know", "knows", "knew"], a: 1 },
+            { q: "Which of the following is a Soft Skill?", o: ["Programming", "Speaking Spanish", "Problem solving"], a: 2 },
+            { q: "Last week, we _____ to fix the server issue on time.", o: ["could", "were able", "can"], a: 1 },
+            { q: "I _____ not finish the project yesterday.", o: ["can", "could", "am able"], a: 1 },
+            { q: "They want to hire someone who _____ create websites.", o: ["can", "is able", "know"], a: 0 },
+            { q: "Which of the following is a Hard Skill?", o: ["Graphic Design", "Empathy", "Teamwork"], a: 0 },
+            { q: "She _____ use that software perfectly now.", o: ["could", "can", "able"], a: 1 },
+            { q: "We _____ how to work under pressure. It's a great soft skill.", o: ["know", "knows", "can"], a: 0 },
+            { q: "I was very stressed, but I _____ to calm down the client.", o: ["could", "can", "was able"], a: 2 },
+            { q: "Are you _____ to help me with this problem?", o: ["can", "could", "able"], a: 2 },
+            { q: "Before this course, he _____ not speak English.", o: ["can", "could", "able"], a: 1 },
+            { q: "They are looking for employees who _____ work in a team.", o: ["can", "are able", "could"], a: 0 }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+
+        function startQuiz() {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('screen-quiz').style.display = 'flex';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQ];
+            document.getElementById('q-counter').innerText = `Q ${currentQ + 1}/${questions.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentQ) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            
+            q.o.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full bg-panelDark border border-panelHover text-left p-5 rounded-xl text-lg hover:border-accentMint transition-colors';
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(idx, q.a, btn, optsContainer);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selected, correct, btn, container) {
+            Array.from(container.children).forEach(b => b.disabled = true);
+            
+            if (selected === correct) {
+                btn.classList.add('bg-accentMint', 'border-accentMint', 'text-bgDark', 'font-bold');
+                score++;
+            } else {
+                btn.classList.add('bg-dangerRed', 'border-dangerRed', 'text-bgDark');
+                container.children[correct].classList.add('border-accentMint', 'text-accentMint');
+            }
+
+            setTimeout(() => {
+                currentQ++;
+                if (currentQ < questions.length) {
+                    document.getElementById('screen-quiz').classList.remove('fade-in');
+                    void document.getElementById('screen-quiz').offsetWidth; 
+                    document.getElementById('screen-quiz').classList.add('fade-in');
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1200);
+        }
+
+        function showResults() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            document.getElementById('screen-result').style.display = 'flex';
+            document.getElementById('progress-bar').style.width = '100%';
+            
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+            
+            let rank, icon;
+            if (score === 15) { rank = 'SYSTEM ADMIN'; icon = '<i class="fa-solid fa-server"></i>'; spawnConfetti(); }
+            else if (score >= 10) { rank = 'SENIOR DEVELOPER'; icon = '<i class="fa-solid fa-laptop-code text-accentMint"></i>'; }
+            else { rank = 'JUNIOR INTERN'; icon = '<i class="fa-solid fa-user-tie text-textMuted"></i>'; }
+            
+            document.getElementById('rank-title').innerText = rank;
+            document.getElementById('rank-icon').innerHTML = icon;
+        }
+
+        function spawnConfetti() {
+            const container = document.getElementById('screen-result');
+            const colors = ['#5EEAD4', '#FCD34D', '#F8FAFC'];
+            for(let i=0; i<40; i++) {
+                let conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + '%';
+                conf.style.animation = `fall ${Math.random() * 2 + 1}s linear forwards`;
+                conf.style.animationDelay = Math.random() * 2 + 's';
+                conf.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+                container.appendChild(conf);
+            }
+        }
+    </script>
+</body>
+</html>
